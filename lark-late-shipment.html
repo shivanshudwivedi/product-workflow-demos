@@ -1,0 +1,52 @@
+<!doctype html><html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inbound / a buyer's field note</title>
+<style>
+:root{color-scheme:light;--paper:#f3f0e8;--ink:#202622;--mute:#525d55;--rule:#b8bdb2;--pine:#285446;--red:#8f3527;--fog:#e2e8dc}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:34px clamp(18px,5vw,64px)}header,footer,.line,.toolbar,.plothead{display:flex;align-items:center;justify-content:space-between;gap:12px}header,footer,.section,.kicker,.badge,.plothead{font:11px/1.5 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}header,footer{border-block-end:1px solid var(--rule);padding:0 0 14px}footer{border:0;border-top:1px solid var(--rule);padding-top:15px;color:var(--mute);margin-top:24px}.hero{padding:29px 0 23px}.kicker{color:var(--pine);margin:0 0 9px}h1{font:clamp(43px,7vw,84px)/.97 Georgia,serif;letter-spacing:-.065em;margin:0;font-weight:normal}.hero p:last-child{color:var(--mute);margin:13px 0 0;font-size:16px}.instrument{border:1px solid var(--rule);display:grid;grid-template-columns:minmax(0,1fr) minmax(218px,30%);background:#faf8f2}.plot{padding:19px 21px 12px;min-width:0}.panel{border-left:1px solid var(--rule);padding:18px;background:var(--fog);display:flex;flex-direction:column;gap:12px}.plothead{color:var(--mute)}.section{margin:0;color:var(--pine)}.big{font:clamp(29px,4vw,43px)/1 Georgia,serif;letter-spacing:-.055em;margin:0}.small{font-size:13px;color:var(--mute);margin:0;min-height:38px}.badge{color:var(--pine);border:1px solid currentColor;padding:4px 7px;align-self:flex-start;letter-spacing:.065em}.badge[data-alert=true]{color:var(--red)}.toolbar{margin-top:auto;align-items:flex-start;flex-direction:column;gap:10px}.slider{width:100%;padding:11px 0;border-top:1px solid var(--rule)}output{font-variant-numeric:tabular-nums;font-weight:650}input[type=range]{width:100%;accent-color:var(--pine);height:26px;margin:8px 0 0;cursor:ew-resize}button{font:inherit;border:1px solid var(--ink);padding:7px 10px;background:none;color:var(--ink);cursor:pointer;min-height:42px}button[aria-pressed=true]{background:var(--pine);color:#fff;border-color:var(--pine)}:is(button,input,summary):focus-visible{outline:2px solid #a13d28;outline-offset:3px}#graph{display:block;width:100%;height:auto;overflow:visible;margin-top:10px}.grid{stroke:#d2d6ca;stroke-width:1}.label{fill:#46534a;font:13px ui-monospace,monospace}.chartline{fill:none;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}.regular{stroke:#285446}.comparison{stroke:#777e73;stroke-dasharray:4 6;stroke-width:1.4}.reserve{stroke:#97744c;stroke-width:1;stroke-dasharray:3 4}.arrival{stroke:#7c8278;stroke-width:1;stroke-dasharray:2 4}.plot circle{stroke:#faf8f2;stroke-width:2}.cursor{fill:#285446}.pulse path{animation:clear-in .38s ease-out}@keyframes clear-in{from{opacity:.52}to{opacity:1}}details{margin-top:16px;border-top:1px solid var(--rule);padding-top:10px}summary{cursor:pointer;font-size:14px;color:var(--pine)}details p{font-size:13px;color:var(--mute);max-width:68ch;margin:9px 0}details a{color:var(--pine)}@media(max-width:670px){main{padding-top:21px}.hero{padding:26px 0 19px}.hero p:last-child{font-size:14px}.instrument{grid-template-columns:1fr}.plot{padding:12px 12px 5px}.panel{border-left:0;border-top:1px solid var(--rule);padding:13px;gap:7px}.small{min-height:0}.toolbar{flex-direction:row;align-items:center;gap:8px}.slider{padding:7px 0;flex:1;min-width:0}.toolbar button{font-size:12px;white-space:nowrap}.section,.plothead,header,footer{font-size:10px}.label{font-size:15px}footer{align-items:flex-start}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<main>
+<header><span>Studio notes / 01</span><span>Purchasing</span></header>
+<div class="hero"><p class="kicker">One item · one inbound order</p><h1>The late shipment.</h1><p>Move the arrival date and see what the buyer has to cover.</p></div>
+<section class="instrument" aria-label="Inventory planning simulator">
+<div class="plot"><div class="plothead"><span>01 / Available stock</span><span>6204 bearing</span></div><svg id="graph" viewBox="0 0 600 292" role="img" aria-label="Projected inventory"></svg></div>
+<div class="panel"><p class="section">02 / Buyer signal</p><span class="badge" id="badge"></span><p class="big" id="signal" aria-live="polite"></p><p class="small" id="note"></p><div class="toolbar"><div class="slider"><div class="line"><label for="ship">Supplier arrival</label><output for="ship" id="day">Day 10</output></div><input id="ship" type="range" min="4" max="12" step="1" value="10"></div><button id="rush" aria-pressed="false">Test rush lot</button></div></div></section>
+<details><summary>Assumptions &amp; checks</summary><p>110 units on hand; 12 units of demand per day; 24-unit reserve. Original supplier ships 96 units. The test rush lot adds 48 more on day 5. Receipts happen after demand through the plotted arrival point. Negative balances are unmet units before arrival, not negative physical stock. No order is placed.</p><p>Dashed gray: scheduled plan without the rush lot, when comparison is active. <span id="checks"></span> <a href="https://larkagents.com/purchase-order-automation">Workflow reference</a>.</p></details>
+<footer><span>Shivanshu Dwivedi</span><span>Independent · AI-assisted · synthetic data</span></footer>
+</main>
+<script>
+const horizon=14, reserve=24, initial=110, demand=12, order=96, rushLot=48, rushDay=5;
+function trace(day, rush){
+ const events=[{day,qty:order},...(rush?[{day:rushDay,qty:rushLot}]:[])].sort((a,b)=>a.day-b.day);
+ const points=[[0,initial]]; let received=0;
+ for(const e of events){
+  const before=initial-e.day*demand+received;
+  points.push([e.day,before]); received+=e.qty; points.push([e.day,before+e.qty]);
+ }
+ points.push([horizon,initial-horizon*demand+received]);
+ const min=Math.min(...points.map(p=>p[1]));
+ return {points,min,short:Math.max(0,-min),below:Math.max(0,reserve-min)};
+}
+function runTests(){
+ const test=[trace(4,false).min===38, trace(10,false).short===10, trace(10,true).min===38, trace(12,true).min===14,trace(5,true).points.filter(p=>p[0]===5).at(-1)[1]===194,trace(8,false).below===10];
+ return [test.filter(Boolean).length,test.length];
+}
+const ship=document.querySelector('#ship'),button=document.querySelector('#rush'),svg=document.querySelector('#graph'); let rush=false;
+const x=d=>52+d*36.9,y=q=>235-(q+40)*.91;
+const poly=arr=>arr.map(([d,q],i)=>(i?'L':'M')+x(d)+' '+y(q)).join(' ');
+function render(){
+ const day=Number(ship.value), run=trace(day,rush), base=trace(day,false);
+ document.querySelector('#day').textContent='Day '+day;
+ const badge=document.querySelector('#badge');badge.dataset.alert=!!run.below;badge.textContent=run.short?'Stockout risk':run.below?'Below reserve':'Reserve holds';
+ document.querySelector('#signal').textContent=run.short?run.short+' units short':run.below?run.below+' below reserve':run.min+' units at low point';
+ document.querySelector('#note').textContent=rush?'With 48 extra units arriving on day 5.':'With only the scheduled 96-unit delivery.';
+ svg.setAttribute('aria-label','Projected stock, supplier on day '+day+'. '+badge.textContent+'. Minimum '+run.min+' units.');
+ let low=run.points.find(p=>p[1]===run.min);
+ const grid=[0,48,96,144].map(v=>'<line class="grid" x1="52" x2="569" y1="'+y(v)+'" y2="'+y(v)+'"/><text class="label" x="42" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>').join('');
+ const days=[0,3,6,9,12,14].map(d=>'<text class="label" x="'+x(d)+'" y="267" text-anchor="middle">'+d+'</text>').join('');
+
+ // Clip the under-reserve fill against the reserve line, preserving exact slope crossings.
+ svg.innerHTML='<defs><clipPath id="below"><rect x="52" y="'+y(reserve)+'" width="517" height="'+(235-y(reserve))+'"/></clipPath></defs><rect x="52" y="'+y(reserve)+'" width="517" height="'+(235-y(reserve))+'" fill="#f2ede2"/>'+grid+'<line class="reserve" x1="52" x2="569" y1="'+y(reserve)+'" y2="'+y(reserve)+'"/><text class="label" x="56" y="'+(y(reserve)-5)+'">reserve</text>'+days+'<text class="label" x="52" y="288">day</text><line class="arrival" x1="'+x(day)+'" x2="'+x(day)+'" y1="18" y2="235"/><text class="label" x="'+x(day)+'" y="14" text-anchor="middle">+96</text>'+(rush?'<text class="label" x="'+(x(rushDay)+7)+'" y="47">+48 rush</text>':'')+'<g class="pulse">'+(rush?'<path class="chartline comparison" d="'+poly(base.points)+'"/>':'')+'<path fill="#d99b803d" clip-path="url(#below)" d="'+poly(run.points)+' L569 '+y(reserve)+' L52 '+y(reserve)+' Z"/><path class="chartline regular" d="'+poly(run.points)+'"/><circle cx="'+x(low[0])+'" cy="'+y(low[1])+'" r="5" fill="'+(run.below?'#8f3527':'#285446')+'"/></g>';
+}
+ship.addEventListener('input',render);button.addEventListener('click',()=>{rush=!rush;button.setAttribute('aria-pressed',String(rush));render()});
+const checks=runTests();document.querySelector('#checks').textContent=checks.join('/')+' model checks passed.';render();
+</script></html>
