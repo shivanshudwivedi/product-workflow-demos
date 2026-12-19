@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The first mismatch</title><style>
+:root{--paper:#f1f0e7;--white:#fbfaf2;--ink:#252c26;--mute:#576155;--line:#b9beb0;--fern:#34594a;--warn:#8c3625;--gold:#eaac72}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.4 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:23px clamp(15px,5vw,55px)}header,footer,.meta,.eyebrow,legend{font:11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.095em}header,footer{display:flex;justify-content:space-between;gap:13px;border-bottom:1px solid var(--line);padding-bottom:10px}footer{margin-top:18px;padding:12px 0 0;border:0;border-top:1px solid var(--line);color:var(--mute)}.hero{padding:23px 0 15px}.hero p,.eyebrow{margin:0;color:var(--mute)}h1{margin:7px 0 9px;font:normal clamp(42px,8vw,74px)/.96 Georgia,serif;letter-spacing:-.06em}.strip,.actions{display:flex;justify-content:space-between;align-items:center;gap:10px}.strip{border:1px solid var(--line);background:#e5e9df;padding:9px 10px}.strip[data-change=true]{background:#f1e1d6}.strip .meta{color:var(--mute)}.strip output{font-size:14px;font-weight:650}.body{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-top:0;background:var(--white)}figure{margin:0;padding:10px 14px;min-width:0}figure+figure{border-left:1px solid var(--line)}canvas{width:100%;display:block;margin:5px auto 0;max-width:330px;height:auto}.notes{margin:11px 0 0;color:var(--mute);font-size:13px}.actions{margin-top:9px;flex-wrap:wrap}.stepper{border:0;padding:0;margin:0;display:flex;gap:6px}.stepper legend{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}button{font:inherit;color:inherit;min-height:44px;background:none;border:1px solid var(--line);padding:6px 9px;cursor:pointer}button[aria-pressed=true]{background:var(--fern);border-color:var(--fern);color:#fff}button:focus-visible,summary:focus-visible{outline:2px solid var(--warn);outline-offset:2px}.actiongroup{display:flex;gap:6px}.animated{animation:appear .35s ease-out}@keyframes appear{from{opacity:.48}to{opacity:1}}details{margin-top:13px;color:var(--mute);font-size:13px}details p{max-width:68ch}summary,a{color:var(--fern)}summary{cursor:pointer}@media(max-width:560px){main{padding-top:15px}.hero{padding:17px 0 11px}.strip{gap:7px}.strip .meta{font-size:9px}.body figure{padding:9px 5px}.meta,header,footer{font-size:10px}.actions button{font-size:12px;padding:4px 7px}.notes{font-size:12px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<header><span>Studio notes / 04</span><span>Release verification</span></header>
+<section class="hero"><p class="eyebrow">Fresh checkout · mobile</p><h1>The first mismatch.</h1><p>Skip to where two checkout runs first disagree.</p></section>
+<div class="strip" id="strip"><span class="meta" id="context"></span><output id="result" aria-live="polite"></output></div>
+<div class="body"><figure><figcaption class="meta">Baseline</figcaption><canvas id="base" width="320" height="258" role="img"></canvas></figure><figure><figcaption class="meta" id="cap">Candidate</figcaption><canvas id="candidate" width="320" height="258" role="img"></canvas></figure></div>
+<div class="actions"><fieldset class="stepper" id="steps"><legend>Replay steps</legend></fieldset><div class="actiongroup"><button id="jump">First mismatch ↗</button><button id="diff" aria-pressed="true">Highlight diff</button></div></div>
+<p class="notes" id="explain"></p>
+<details><summary>Fixture &amp; checks</summary><p>Locally drawn fixture frames; not recorded from a website. Baseline and candidate are rendered at the same size; orange marks pixels whose RGB values differ. Frame equality is exact for this deterministic fixture; it is not a general cross-browser threshold or a measure of impact. No app is accessed and no order is placed.</p><p id="tests"></p><a href="https://www.ycombinator.com/companies/simulithic">Workflow reference</a></details>
+<footer><span>Shivanshu Dwivedi</span><span>Independent · AI-assisted · synthetic frames</span></footer>
+</main><script>
+const q=id=>document.getElementById(id), names=['Bag','Review','Confirm'], labels=['Review order','Place order','Back to shop'], headers=['Your bag','Review order','Order confirmed'], subs=['One item','Ready to submit','Receipt #042'];
+let i=0,highlight=false;const strip=q('strip'),can=q('candidate'),base=q('base'),W=320,H=258;
+function draw(ctx,j,bad){
+  ctx.fillStyle='#f9f7ee';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#e6e9dc';ctx.fillRect(13,9,294,40);ctx.fillStyle='#2d4539';ctx.font='bold 16px system-ui';ctx.fillText('Juniper Supply',24,34);
+  ctx.fillStyle='#252c26';ctx.font='bold 24px system-ui';ctx.fillText(bad&&j===2?'Order pending':headers[j],25,82);
+  ctx.fillStyle='#626d5e';ctx.font='17px system-ui';ctx.fillText(bad&&j===2?'No receipt yet':subs[j],25,108);
+  ctx.fillStyle='#ece7d8';ctx.fillRect(25,124,270,48);ctx.fillStyle='#35594b';ctx.font='17px system-ui';ctx.fillText('Canvas tote',37,153);
+  ctx.fillStyle=bad&&j===2?'#b29b86':'#35594b';ctx.fillRect(25,187,270,42);ctx.fillStyle='#fff';ctx.font='bold 17px system-ui';ctx.fillText(bad&&j===2?'Try again':labels[j],37,214);
+  return ctx.getImageData(0,0,W,H)
+}
+function compare(b,c,paint){
+ let changes=0,minX=W,minY=H,maxX=-1,maxY=-1;
+ for(let p=0;p<b.data.length;p+=4){if(b.data[p]===c.data[p]&&b.data[p+1]===c.data[p+1]&&b.data[p+2]===c.data[p+2])continue;changes++;const x=(p/4)%W,y=Math.floor(p/4/W);minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
+ if(paint){c.data[p]=Math.round(.7*c.data[p]+69.6);c.data[p+1]=Math.round(.7*c.data[p+1]+45);c.data[p+2]=Math.round(.7*c.data[p+2]+27)}
+ }return {changes,minX,minY,maxX,maxY}
+}
+const bx=base.getContext('2d',{willReadFrequently:true}),cx=can.getContext('2d',{willReadFrequently:true});
+const expected=names.map((_,j)=>compare(draw(bx,j,false),draw(cx,j,true),false).changes),first=expected.findIndex(Boolean);
+function render(){
+ const b=draw(bx,i,false),c=draw(cx,i,true),r=compare(b,c,highlight);
+ if(highlight&&r.changes){cx.putImageData(c,0,0);cx.strokeStyle='#963f26';cx.lineWidth=2;cx.setLineDash([5,4]);cx.strokeRect(r.minX-4,r.minY-4,r.maxX-r.minX+8,r.maxY-r.minY+8);cx.setLineDash([])}
+ can.classList.remove('animated');void can.offsetWidth;can.classList.add('animated');
+ base.setAttribute('aria-label','Baseline, '+headers[i]);can.setAttribute('aria-label','Candidate, '+(i===2?'order pending, no receipt':headers[i])+(highlight&&r.changes?', changed pixels highlighted':''));
+ strip.dataset.change=r.changes>0;q('context').textContent='Step '+(i+1)+' of 3 · '+names[i];q('result').textContent=r.changes?'First mismatch':'Frames match';
+ q('cap').textContent=r.changes&&highlight?'Candidate · diff on':'Candidate';q('explain').textContent=r.changes?'The baseline gets a receipt. The candidate stays pending.':'Both runs show the same state at this step.';
+ q('diff').setAttribute('aria-pressed',String(highlight));Array.from(q('steps').querySelectorAll('button')).forEach((n,j)=>n.setAttribute('aria-pressed',String(i===j)))
+}
+names.forEach((name,j)=>{const n=document.createElement('button');n.textContent=(j+1)+'. '+name;n.onclick=()=>{i=j;render()};q('steps').append(n)});
+q('jump').onclick=()=>{if(first>=0){i=first;render()}};q('diff').onclick=()=>{highlight=!highlight;render()};
+const fixture=[expected[0]===0,expected[1]===0,expected[2]>0,first===2,compare(draw(bx,2,true),draw(cx,2,true),false).changes===0];q('tests').textContent=fixture.filter(Boolean).length+'/'+fixture.length+' fixture checks passed.';render();
+</script></body></html>
