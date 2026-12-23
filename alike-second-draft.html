@@ -1,0 +1,30 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>The second draft</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ed;color:#162b25;font:16px system-ui,sans-serif}main{max-width:1040px;margin:auto;padding:0 32px}header,footer{border-block-end:1px solid #c4c9b9;display:flex;justify-content:space-between;padding:24px 0}.tag,small{font:700 11px ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;color:#476356}h1{font:clamp(56px,9vw,112px)/.97 Georgia;margin:54px 0 15px;letter-spacing:-.075em}p{color:#39594a;margin:0 0 24px;max-width:52ch}button{min-height:44px;border:1px solid #98a899;border-radius:9px;padding:8px 13px;background:transparent;color:inherit;font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #33765a;outline-offset:3px}button[aria-pressed=true],#next{background:#233d33;color:#fff;border-color:#233d33}#next:disabled{opacity:.48;cursor:default}#bar{display:flex;gap:8px;flex-wrap:wrap;margin:23px 0}.stage{border:1px solid #b4bdab;border-radius:20px;padding:23px;background:#ebece0;overflow:hidden}.decision{max-width:290px;margin:auto;background:#243d34;color:white;border-radius:13px;padding:15px 17px}.decision small{color:#cddfcf}.decision b{display:block;font:32px Georgia;margin-top:4px}.branch{display:block;width:100%;height:63px}.link{stroke:#5d8972;stroke-width:1.5;fill:none;vector-effect:non-scaling-stroke}.old{stroke:#a15434;stroke-dasharray:5 5;animation:travel .7s linear infinite}.muted{stroke:#a7ad9d;stroke-dasharray:3 5}@keyframes travel{to{stroke-dashoffset:-10}}#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.card{text-align:left;background:#f8f7f0;transition:background .25s,border-color .25s;padding:12px;min-height:92px}.card[aria-expanded=true]{outline:2px solid #3e7157;outline-offset:-2px}.card.stale{background:#f6ded0;border-color:#ae7259}.card b,.card small{display:block}.card small{margin-top:8px;letter-spacing:.06em}.stale small{color:#85472f}aside{display:grid;grid-template-columns:170px 1fr;gap:15px;margin:16px 0 25px;padding:12px 0;border-top:1px solid #c4c9b9}aside p{margin:0}#count{margin:13px 0 0;font-size:14px}footer{border-block:1px solid #c4c9b9;margin-bottom:20px} @media(max-width:540px){main{padding:0 16px}.stage{padding:12px}.card{padding:8px;font-size:13px}#cards{gap:5px}.branch{height:42px}aside{grid-template-columns:1fr;gap:6px}header,footer{gap:10px}h1{margin-top:38px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<main><header><span class=tag>Studio experiment / 01</span><span class=tag>Synthetic workflow</span></header>
+<h1>The second draft.</h1><p>A launch date moves. Which agent outputs need another pass?</p>
+<div id=bar aria-label="Replay control"><button id=next>Move cutoff to Jun 20</button><button id=rerun>Rerun affected</button><button id=reset>Reset</button></div>
+<section class=stage aria-label="Decision and connected outputs">
+<div class=decision><small id=version>DECISION · V1</small><b id=date>Jun 18</b></div>
+<svg class=branch viewBox="0 0 600 64" preserveAspectRatio="none" aria-hidden=true><path class=link id=l0 d="M300 0 V26 H100 V64"/><path class=link id=l1 d="M300 0 V64"/><path class="link muted" id=l2 d="M300 0 V26 H500 V64"/></svg>
+<div id=cards><button class=card aria-expanded=true aria-controls=evidence><b>Launch brief</b><small></small></button><button class=card aria-expanded=false aria-controls=evidence><b>Partner FAQ</b><small></small></button><button class=card aria-expanded=false aria-controls=evidence><b>Alt-text pass</b><small></small></button></div>
+<p id=count role=status></p></section>
+<aside id=evidence><span class=tag id=label>Decision receipt</span><p id=proof></p></aside><footer><span class=tag>Shivanshu Dwivedi</span><span class=tag>Independent concept</span></footer></main>
+<script>
+const dates=['Jun 18','Jun 20'];const deps=[true,true,false];let decision=0,used=[0,0,null],selected=0;
+function stale(i){return deps[i]&&used[i]!==decision}
+function recalc(){used=used.map((v,i)=>stale(i)?decision:v)}
+const cards=[...document.querySelectorAll('.card')], by=id=>document.getElementById(id);
+function render(){
+by('date').textContent=dates[decision];by('version').textContent='Decision · v'+(decision+1);
+by('next').disabled=decision===1;by('rerun').disabled=!deps.some((_,i)=>stale(i));
+cards.forEach((c,i)=>{const old=stale(i);c.classList.toggle('stale',old);by('l'+i).classList.toggle('old',old);c.setAttribute('aria-expanded',i===selected);c.querySelector('small').textContent=old?'Needs rerun':deps[i]?'Current':'Independent'});
+const n=deps.filter((_,i)=>stale(i)).length;by('count').textContent=n?n+' outputs still cite '+dates[0]+'.':'All outputs current.';
+by('proof').textContent=deps[selected]?'This output cites cutoff v'+(used[selected]+1)+' ('+dates[used[selected]]+'). Latest shared decision: v'+(decision+1)+' ('+dates[decision]+').':'This output depends on image assets, not the launch cutoff. No rerun needed.';
+}
+by('next').onclick=()=>{decision=1;render()};
+by('rerun').onclick=()=>{recalc();render()};
+by('reset').onclick=()=>{decision=0;used=[0,0,null];selected=0;render()};
+cards.forEach((c,i)=>c.onclick=()=>{selected=i;render()});render();
+</script></html>
